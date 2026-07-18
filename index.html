@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="sr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Album tracker · FIFA World Cup 26</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800;900&display=swap');
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:#0F2E1D;color:#E8DFC8;font-family:'Archivo',system-ui,sans-serif;padding-bottom:90px}
+header{padding:18px 16px 12px;background:linear-gradient(180deg,#123A24,#0F2E1D);border-bottom:1px solid #1E4A30;position:sticky;top:0;z-index:10}
+h1{margin:0;font-size:15px;letter-spacing:.14em;text-transform:uppercase;color:#C9A227;font-weight:700}
+.big{font-size:40px;font-weight:900;line-height:1.05;margin:4px 0 2px;color:#F4EEDD}
+.sub{font-size:12.5px;color:#9DB8A4;margin:0}
+.ok{color:#E8CF6B}
+.bar{height:6px;border-radius:3px;background:#1B4229;margin-top:10px;overflow:hidden}
+.bar>div{height:100%;background:linear-gradient(90deg,#C9A227,#E8CF6B);border-radius:3px;transition:width .4s}
+.tabs{display:flex;gap:8px;margin-top:12px}
+.tabs button{flex:1;padding:9px 0;border-radius:8px;border:1px solid #2A5638;background:transparent;color:#C4D6C7;font-weight:700;font-size:13px;letter-spacing:.03em;cursor:pointer;font-family:inherit}
+.tabs button.on{background:#C9A227;border-color:#C9A227;color:#12301E}
+.search{width:100%;margin-top:10px;padding:10px 12px;border-radius:8px;border:1px solid #2A5638;background:#123A24;color:#F4EEDD;font-size:14px;outline:none;font-family:inherit}
+::placeholder{color:#5E7C66}
+.tools{display:flex;gap:14px;margin-top:8px}
+.tools button{border:none;background:transparent;color:#6E8C76;font-size:12.5px;cursor:pointer;font-family:inherit;font-weight:700;padding:2px 4px}
+.card{margin:10px 12px;background:#143C26;border:1px solid #235232;border-radius:12px;padding:12px 12px 14px}
+.chead{display:flex;align-items:baseline;gap:8px;margin-bottom:10px;flex-wrap:wrap}
+.code{font-weight:900;font-size:17px;color:#F4EEDD;letter-spacing:.03em}
+.tname{font-size:12.5px;color:#9DB8A4;flex:1}
+.badge{font-size:11.5px;font-weight:700;color:#12301E;background:#C9A227;border-radius:20px;padding:2px 9px}
+.badge.done{background:transparent;color:#C9A227;border:1px solid #C9A227}
+.editb{border:none;background:transparent;color:#6E8C76;font-size:12.5px;cursor:pointer;font-family:inherit;font-weight:700}
+.editb.on{color:#E8CF6B}
+.chips{display:flex;flex-wrap:wrap;gap:7px}
+.chip{min-width:44px;height:44px;padding:0 10px;border-radius:7px;display:inline-flex;align-items:center;justify-content:center;gap:5px;font-weight:800;font-size:15px;cursor:pointer;font-family:inherit;border:1.5px dashed #B9AE8C;background:#F4EEDD;color:#22301F;box-shadow:0 1.5px 0 #B9AE8C;transition:all .15s}
+.chip.got{border:1.5px solid #C9A227;background:#1B4A2C;color:#E8CF6B;text-decoration:line-through;box-shadow:none}
+.chip .x{font-size:12px;color:#B0432E;font-weight:900}
+.addrow{display:flex;gap:8px;margin-top:10px}
+.addrow input{flex:1;padding:9px 10px;border-radius:7px;border:1px solid #2A5638;background:#0F2E1D;color:#F4EEDD;font-size:14px;outline:none;font-family:inherit}
+.addrow button{padding:0 16px;border-radius:7px;border:none;background:#C9A227;color:#12301E;font-weight:800;font-size:14px;cursor:pointer;font-family:inherit}
+.dupchip{display:inline-flex;align-items:center;gap:6px;background:#F4EEDD;color:#22301F;border-radius:7px;border:1.5px solid #B9AE8C;padding:6px 8px;font-weight:800;font-size:14px}
+.dupchip button{width:26px;height:26px;border-radius:6px;border:1px solid #B9AE8C;background:#E6DDC2;color:#22301F;font-weight:900;font-size:14px;cursor:pointer;line-height:1;font-family:inherit}
+footer{position:fixed;bottom:0;left:0;right:0;display:flex;gap:10px;padding:10px 12px calc(10px + env(safe-area-inset-bottom));background:rgba(15,46,29,.94);border-top:1px solid #1E4A30;backdrop-filter:blur(6px)}
+footer button{flex:1;padding:12px 0;border-radius:10px;border:1px solid #C9A227;background:transparent;color:#E8CF6B;font-weight:800;font-size:13.5px;cursor:pointer;font-family:inherit;letter-spacing:.02em}
+#toast{position:fixed;bottom:78px;left:50%;transform:translateX(-50%);background:#C9A227;color:#12301E;font-weight:800;font-size:13.5px;padding:9px 18px;border-radius:24px;z-index:50;white-space:nowrap;display:none}
+.empty{text-align:center;color:#6E8C76;font-size:13.5px;padding:30px 20px}
+button:active{transform:scale(.96)}
+.hint{font-size:12.5px;color:#9DB8A4;padding:12px 16px 0;margin:0}
+</style>
+</head>
+<body>
+<header>
+  <h1>Album · FIFA World Cup 26</h1>
+  <div class="big" id="bigNum"></div>
+  <p class="sub" id="subLine"></p>
+  <div class="tools">
+    <button onclick="exportBackup()">⤓ Bekap</button>
+    <button onclick="toggleRestore()">⤒ Vrati iz bekapa</button>
+  </div>
+  <div class="addrow" id="restoreRow" style="display:none">
+    <input id="restoreInput" placeholder="Nalepi tekst bekapa ovde…">
+    <button onclick="importBackup()">Vrati</button>
+  </div>
+  <div class="bar"><div id="barFill" style="width:0%"></div></div>
+  <div class="tabs">
+    <button id="tabFali" class="on" onclick="setTab('fali')">Fale mi</button>
+    <button id="tabDup" onclick="setTab('dup')">Duplikati</button>
+  </div>
+  <input class="search" id="searchBox" placeholder="Traži tim (npr. BRA, Argentina…)" oninput="render()">
+</header>
+<main id="main"></main>
+<footer>
+  <button onclick="copyMissing()">Kopiraj: tražim</button>
+  <button onclick="copyDups()">Kopiraj: nudim</button>
+</footer>
+<div id="toast"></div>
+
+<script>
+const INITIAL_TEAMS = [
+  ["FWC","Specijalne (FWC)",["00","FWC1","FWC2","FWC3","FWC5","FWC7","FWC14","FWC16","FWC17","FWC18"]],
+  ["MEX","Meksiko",[1,4,5,6,7,9,10,12,13,16,19]],
+  ["RSA","Južna Afrika",[2,5,6,7,10,11,12,14,15,16,17,18,20]],
+  ["KOR","Južna Koreja",[2,4,5,6,9,10,12,13,18,19,20]],
+  ["CZE","Češka",[2,3,7,8,9,11,12,14,15,17,19,20]],
+  ["CAN","Kanada",[3,5,7,8,9,11,14,15,16,17,18,20]],
+  ["BIH","Bosna i Hercegovina",[5,6,10,12,14,15,17,18]],
+  ["QAT","Katar",[1,5,8,9,15,16,20]],
+  ["SUI","Švajcarska",[1,2,3,4,7,8,9,10,12,14,18]],
+  ["BRA","Brazil",[1,7,9,12,20]],
+  ["MAR","Maroko",[3,5,8,10,13]],
+  ["HAI","Haiti",[5,6,7,9,10,11,12,13,14,15,16,17,19,20]],
+  ["SCO","Škotska",[2,5,8,9,10,11,18]],
+  ["USA","SAD",[3,6,10,13,14,18]],
+  ["PAR","Paragvaj",[6,8,10,11,13,14,15,18,19]],
+  ["AUS","Australija",[6,7,10,11,12,13,14,15,18,20]],
+  ["TUR","Turska",[2,3,4,6,8,10,11,12,13,14,16,19,20]],
+  ["GER","Nemačka",[2,3,4,9,11,17]],
+  ["CUW","Kurasao",[4,5,7,14,15,16,17,18,20]],
+  ["CIV","Obala Slonovače",[2,3,4,6,7,9,12,15,17,18,19]],
+  ["ECU","Ekvador",[4,5,7,8,9,10,11,12]],
+  ["NED","Holandija",[2,4,6,12,14,15,18,19]],
+  ["JPN","Japan",[2,4,9,10,14,16,17,19]],
+  ["SWE","Švedska",[2,8,9,14,18]],
+  ["TUN","Tunis",[1,2,6,9,10,15,16,17,18,19,20]],
+  ["BEL","Belgija",[3,6,7,10,11,13,19]],
+  ["EGY","Egipat",[4,5,6,7,11,14]],
+  ["IRN","Iran",[1,2,3,4,5,8,9,15,16,17,18]],
+  ["NZL","Novi Zeland",[1,4,6,7,10,12,13,15,16,20]],
+  ["ESP","Španija",[2,3,4,5,8,10,13,14,17,18,19,20]],
+  ["CPV","Zelenortska Ostrva",[3,5,8,9,10,12,15,17,19]],
+  ["KSA","Saudijska Arabija",[2,7,8,9,13,15,17,18]],
+  ["URU","Urugvaj",[1,3,5,7,8,10,11,12,14,17,18]],
+  ["FRA","Francuska",[3,4,7,9,12,14,15,16,17]],
+  ["SEN","Senegal",[6,7,9,11,12,13,14,16,17,18,20]],
+  ["IRQ","Irak",[2,4,6,11,12,13,16,18,19]],
+  ["NOR","Norveška",[3,4,5,6,7,8,11,18]],
+  ["ARG","Argentina",[1,2,4,7,8,9,13,14,15,17,19,20]],
+  ["ALG","Alžir",[1,4,6,7,8,9,10,11,14,15,16,17]],
+  ["AUT","Austrija",[2,3,4,10,15,18,19]],
+  ["JOR","Jordan",[2,11,12,14,17,19]],
+  ["POR","Portugal",[2,4,5,8,10,11,12,16,19]],
+  ["COD","DR Kongo",[2,3,4,5,6,10,12,13,15,16,17,20]],
+  ["UZB","Uzbekistan",[2,6,7,9,10,11,12,16,17,19,20]],
+  ["COL","Kolumbija",[2,6,9,10,15,16,17,18,20]],
+  ["ENG","Engleska",[2,5,6,7,12,14,15,17,19,20]],
+  ["CRO","Hrvatska",[2,3,6,10,18]],
+  ["GHA","Gana",[2,4,5,6,7,11,14,17,18,19,20]],
+  ["PAN","Panama",[1,3,4,6,9,15,16,17,19]],
+];
+const KEY = "wc26-tracker-v1";
+let state, tab = "fali", editTeam = null, toastTimer = null;
+
+function buildInitial(){
+  const teams = {};
+  INITIAL_TEAMS.forEach(([code,name,nums])=>{
+    teams[code] = { name, missing: nums.map(String), obtained: [] };
+  });
+  return { teams, dups: {} };
+}
+
+function load(){
+  try{
+    const raw = localStorage.getItem(KEY);
+    if(raw){ state = JSON.parse(raw); return; }
+  }catch(e){}
+  state = buildInitial();
+}
+
+function save(){
+  try{
+    localStorage.setItem(KEY, JSON.stringify(state));
+    setStatus(true);
+  }catch(e){
+    setStatus(false);
+  }
+}
+
+function setStatus(ok){
+  document.getElementById("subLine").innerHTML = subText() +
+    (ok===true ? ' · <span class="ok">sačuvano ✓</span>'
+     : ok===false ? ' · <span style="color:#E07B5F;font-weight:700">NIJE sačuvano!</span>' : '');
+}
+
+function subText(){
+  const tm = totalMissing(), to = totalObtained(), td = totalDups();
+  return `Nabavljeno ${to} od ${tm+to} · duplikata za razmenu: ${td}`;
+}
+
+const totalMissing = () => Object.values(state.teams).reduce((s,t)=>s+t.missing.length,0);
+const totalObtained = () => Object.values(state.teams).reduce((s,t)=>s+t.obtained.length,0);
+const totalDups = () => Object.values(state.dups).reduce((s,l)=>s+l.reduce((a,d)=>a+d.c,0),0);
+
+function sortNums(arr){
+  return [...arr].sort((a,b)=>{
+    const na=parseInt(String(a).replace(/\D/g,""),10), nb=parseInt(String(b).replace(/\D/g,""),10);
+    if(isNaN(na))return -1; if(isNaN(nb))return 1; return na-nb;
+  });
+}
+
+function esc(s){ return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+
+function showToast(msg){
+  const t = document.getElementById("toast");
+  t.textContent = msg; t.style.display = "block";
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(()=>t.style.display="none", 2200);
+}
+
+function setTab(t){ tab = t; editTeam = null; render(); }
+
+function toggleSticker(code, n){
+  const t = state.teams[code];
+  if(t.missing.includes(n)){
+    t.missing = t.missing.filter(x=>x!==n); t.obtained.push(n);
+  }else{
+    t.obtained = t.obtained.filter(x=>x!==n); t.missing.push(n);
+  }
+  save(); render();
+}
+
+function removeSticker(code, n){
+  const t = state.teams[code];
+  t.missing = t.missing.filter(x=>x!==n);
+  t.obtained = t.obtained.filter(x=>x!==n);
+  save(); render();
+}
+
+function toggleEdit(code){
+  editTeam = (editTeam===code) ? null : code;
+  render();
+}
+
+function addMissing(code){
+  const inp = document.getElementById("add-"+code);
+  const v = inp.value.trim();
+  if(!v) return;
+  const t = state.teams[code];
+  if(t.missing.includes(v)||t.obtained.includes(v)){ showToast("Taj broj je već na spisku"); return; }
+  t.missing.push(v);
+  save(); render();
+  const ni = document.getElementById("add-"+code); if(ni){ ni.focus(); }
+}
+
+function addDup(code){
+  const inp = document.getElementById("add-"+code);
+  const v = inp.value.trim();
+  if(!v) return;
+  const list = state.dups[code] || (state.dups[code]=[]);
+  const f = list.find(d=>d.n===v);
+  if(f) f.c++; else list.push({n:v,c:1});
+  save(); render();
+  const ni = document.getElementById("add-"+code); if(ni){ ni.focus(); }
+}
+
+function bumpDup(code, n, delta){
+  let list = (state.dups[code]||[]).map(d=>d.n===n?{...d,c:d.c+delta}:d).filter(d=>d.c>0);
+  if(list.length) state.dups[code]=list; else delete state.dups[code];
+  save(); render();
+}
+
+async function copyText(text, label){
+  try{
+    await navigator.clipboard.writeText(text);
+  }catch(e){
+    const ta=document.createElement("textarea"); ta.value=text;
+    document.body.appendChild(ta); ta.select(); document.execCommand("copy"); document.body.removeChild(ta);
+  }
+  showToast(label+" kopiran ✓");
+}
+
+function copyMissing(){
+  const lines=["TRAŽIM (fale mi):"];
+  Object.entries(state.teams).forEach(([code,t])=>{
+    if(t.missing.length) lines.push(`${code}: ${sortNums(t.missing).join(", ")}`);
+  });
+  copyText(lines.join("\n"), "Spisak");
+}
+
+function copyDups(){
+  const lines=["NUDIM (duplikati):"]; let any=false;
+  Object.entries(state.dups).forEach(([code,list])=>{
+    if(list.length){ any=true; lines.push(`${code}: ${sortNums(list.map(d=>d.c>1?`${d.n} (x${d.c})`:d.n)).join(", ")}`); }
+  });
+  if(!any){ showToast("Nema unetih duplikata"); return; }
+  copyText(lines.join("\n"), "Duplikati");
+}
+
+function exportBackup(){ copyText(JSON.stringify(state), "Bekap"); }
+function toggleRestore(){
+  const r=document.getElementById("restoreRow");
+  r.style.display = r.style.display==="none" ? "flex" : "none";
+}
+function importBackup(){
+  try{
+    const parsed = JSON.parse(document.getElementById("restoreInput").value.trim());
+    if(!parsed || !parsed.teams) throw new Error("format");
+    state = parsed; save(); render();
+    document.getElementById("restoreRow").style.display="none";
+    document.getElementById("restoreInput").value="";
+    showToast("Podaci vraćeni ✓");
+  }catch(e){ showToast("Neispravan bekap — nalepi ceo tekst"); }
+}
+
+function render(){
+  document.getElementById("bigNum").textContent = "Fali još " + totalMissing();
+  setStatus();
+  const tm=totalMissing(), to=totalObtained(), total=tm+to;
+  document.getElementById("barFill").style.width = (total?Math.round(to/total*100):0)+"%";
+  document.getElementById("tabFali").className = tab==="fali"?"on":"";
+  document.getElementById("tabDup").className = tab==="dup"?"on":"";
+
+  const q = document.getElementById("searchBox").value.trim().toLowerCase();
+  const entries = Object.entries(state.teams).filter(([code,t])=>
+    !q || code.toLowerCase().includes(q) || t.name.toLowerCase().includes(q));
+
+  let html = "";
+  if(tab==="fali"){
+    entries.forEach(([code,t])=>{
+      const editing = editTeam===code;
+      if(!t.missing.length && !t.obtained.length && !editing) return;
+      const chips = sortNums([...t.missing,...t.obtained]).map(n=>{
+        const got = t.obtained.includes(n);
+        const click = editing ? `removeSticker('${code}','${esc(n)}')` : `toggleSticker('${code}','${esc(n)}')`;
+        return `<button class="chip${got?' got':''}" onclick="${click}">${esc(n)}${editing?'<span class="x">✕</span>':''}</button>`;
+      }).join("");
+      const badge = t.missing.length
+        ? `<span class="badge">fali ${t.missing.length}</span>`
+        : `<span class="badge done">kompletno ✓</span>`;
+      html += `<section class="card">
+        <div class="chead"><span class="code">${code}</span><span class="tname">${esc(t.name)}</span>${badge}
+          <button class="editb${editing?' on':''}" onclick="toggleEdit('${code}')">${editing?'gotovo':'izmeni'}</button></div>
+        <div class="chips">${chips}</div>
+        ${editing?`<div class="addrow"><input id="add-${code}" inputmode="numeric" placeholder="Dodaj broj koji fali…" onkeydown="if(event.key==='Enter')addMissing('${code}')"><button onclick="addMissing('${code}')">Dodaj</button></div>`:''}
+      </section>`;
+    });
+  }else{
+    html += `<p class="hint">Unesi brojeve duplikata koje nudiš za razmenu. Tap na + / − menja količinu.</p>`;
+    entries.forEach(([code,t])=>{
+      const list = state.dups[code]||[];
+      const editing = editTeam===code;
+      const chips = list.map(d=>
+        `<span class="dupchip">${esc(d.n)}${d.c>1?' ×'+d.c:''}
+          <button onclick="bumpDup('${code}','${esc(d.n)}',1)">+</button>
+          <button onclick="bumpDup('${code}','${esc(d.n)}',-1)">−</button></span>`).join("");
+      const badge = list.length?`<span class="badge">${list.reduce((a,d)=>a+d.c,0)} kom</span>`:"";
+      html += `<section class="card" style="opacity:${list.length||editing?1:.75}">
+        <div class="chead"><span class="code">${code}</span><span class="tname">${esc(t.name)}</span>${badge}
+          <button class="editb${editing?' on':''}" onclick="toggleEdit('${code}')">${editing?'gotovo':'+ unesi'}</button></div>
+        ${list.length?`<div class="chips">${chips}</div>`:''}
+        ${editing?`<div class="addrow"><input id="add-${code}" inputmode="numeric" placeholder="Broj duplikata (npr. 7)…" onkeydown="if(event.key==='Enter')addDup('${code}')"><button onclick="addDup('${code}')">Dodaj</button></div>`:''}
+      </section>`;
+    });
+    if(totalDups()===0) html += `<div class="empty">Još nema duplikata — otvori tim i dodaj brojeve koje nudiš.</div>`;
+  }
+  document.getElementById("main").innerHTML = html;
+}
+
+load();
+render();
+</script>
+</body>
+</html>
